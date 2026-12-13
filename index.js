@@ -658,6 +658,10 @@ const NAI_FINE_RANGES = { steps: [1, 28], scale: [1, 10], rescale: [0, 1] };
 const defaultSettings = Object.freeze({
     seedVersion: SEED_VERSION,
     enabled: true,
+    // User messages can have their own prompt/image per swipe. Automatic
+    // generation remains a separate opt-in and follows the chat's Auto toggle.
+    commentUserPosts: false,
+    autoUpdateUserPosts: false,
     // Откуда модель для промпта: 'profile' — профиль/текущее подключение
     // таверны, 'custom' — свой OpenAI-совместимый адрес (порт из DS Comments).
     promptSource: 'profile',
@@ -969,7 +973,10 @@ function findSwipeByKey(key, hintMessageId = null) {
     }
     for (const messageId of order) {
         const message = chat[messageId];
-        if (!message || message.is_user || message.is_system) continue;
+        // User posts may also own Koma data when that feature is enabled. Keep
+        // searching all non-system messages so in-flight results still save if
+        // the setting is switched off mid-generation.
+        if (!message || message.is_system) continue;
         const swipeCount = Array.isArray(message.swipes) ? message.swipes.length : 1;
         for (let swipeIdx = 0; swipeIdx < swipeCount; swipeIdx++) {
             if (getSwipeKey(message, swipeIdx) === key) return { messageId, swipeIdx };
@@ -2883,9 +2890,8 @@ function openFreeScene() {
 // ─── Окно едет за прокруткой чата ────────────────────────────────────────
 
 /**
- * Ответ модели, который пересекает середину видимой части чата. Если по
- * середине твоё сообщение или служебное — ближайший ответ модели выше,
- * а если выше нет — ниже.
+ * Eligible post that crosses the center of the visible chat. System messages
+ * and user messages (when their feed setting is off) are skipped.
  */
 function findMessageAtCenter() {
     const chatEl = document.getElementById('chat');
@@ -2899,13 +2905,19 @@ function findMessageAtCenter() {
     for (const el of chatEl.querySelectorAll('.mes[mesid]')) {
         const id = Number(el.getAttribute('mesid'));
         const message = chat[id];
-        if (!message || message.is_user || message.is_system) continue;
+        if (!isDisplayEligibleMessage(message)) continue;
         const box = el.getBoundingClientRect();
         if (box.top <= center && box.bottom >= center) return id;
         if (box.bottom < center) above = id;
         else if (below === null) below = id;
     }
     return above ?? below;
+}
+
+/** Messages that can be shown as an independent Koma prompt/image feed. */
+function isDisplayEligibleMessage(message) {
+    return !!message && !message.is_system
+        && (!message.is_user || getSettings().commentUserPosts);
 }
 
 function followScroll() {
@@ -2933,23 +2945,26 @@ function initScrollFollow() {
     }, { capture: true, passive: true });
 }
 
-/** Последний ответ модели с данными, иначе просто последний ответ модели. */
+/** Последний доступный пост с данными, иначе последний доступный пост. */
 function resolveDefaultView() {
     const chat = getContext().chat || [];
-    let lastAi = null;
+    let lastEligible = null;
     for (let i = chat.length - 1; i >= 0; i--) {
         const message = chat[i];
-        if (!message || message.is_user || message.is_system) continue;
-        if (lastAi === null) lastAi = i;
+        if (!isDisplayEligibleMessage(message)) continue;
+        if (lastEligible === null) lastEligible = i;
+        // When the newest post is a user message, keep it as the manual target
+        // even if an older AI post already has a generated prompt.
+        if (message.is_user) return i;
         if (readSwipeData(message)) return i;
     }
-    return lastAi;
+    return lastEligible;
 }
 
 function ensureViewValid() {
     const chat = getContext().chat || [];
     const message = chat[state.viewMessageId];
-    if (state.viewMessageId === null || !message || message.is_user || message.is_system) {
+    if (state.viewMessageId === null || !isDisplayEligibleMessage(message)) {
         state.viewMessageId = resolveDefaultView();
     }
 }
@@ -3012,7 +3027,9 @@ function renderMainView() {
     const message = getContext().chat?.[state.viewMessageId];
     if (!message) {
         state.editing = false;
-        statusEl.textContent = 'В чате пока нет ответов модели.';
+        statusEl.textContent = getSettings().commentUserPosts
+            ? 'В чате пока нет подходящих сообщений.'
+            : 'В чате пока нет ответов модели.';
         statusEl.hidden = false;
         imageWrap.hidden = true;
         headEl.hidden = true;
@@ -3667,11 +3684,30 @@ function isCatchableReply(messageId, renderType) {
     return true;
 }
 
+/** Готов ли пост пользователя к отдельной генерации. */
+function isCatchableUserPost(messageId) {
+    const message = getContext().chat?.[Number.parseInt(messageId, 10)];
+    if (!message || !message.is_user || message.is_system || message.is_hidden) return false;
+    const text = String(message.mes || '').trim();
+    if (!text || text === '...' || text.length < 5) return false;
+    const data = readSwipeData(message);
+    if (data?.prompt) return false;
+    const key = getSwipeKey(message, getCurrentSwipeIdx(message));
+    return !!key && !state.jobs.has(key);
+}
+
 async function onCharacterMessageRendered(messageId, renderType) {
     if (!getSettings().enabled) return;
     if (!isCatchableReply(messageId, renderType)) return;
     if (!isAutoOn()) return;
     runPrompt(Number(messageId));
+}
+
+async function onUserMessageRendered(messageId) {
+    const settings = getSettings();
+    if (!settings.enabled || !settings.commentUserPosts || !settings.autoUpdateUserPosts) return;
+    if (!isAutoOn() || !isCatchableUserPost(messageId)) return;
+    runPrompt(Number.parseInt(messageId, 10));
 }
 
 function onChatChanged() {
@@ -3701,8 +3737,9 @@ function onMessageSwiped(messageId) {
         const data = readSwipeData(message);
         sdwLog('INFO', `Свайп #${id}[${getCurrentSwipeIdx(message)}]:`, data ? `status=${data.status}` : 'нет данных');
     }
-    if (id === state.viewMessageId) {
+    if (id === state.viewMessageId || (message?.is_user && isDisplayEligibleMessage(message))) {
         state.editing = false;
+        state.viewMessageId = id;
         renderWindow();
     }
 }
@@ -3759,6 +3796,21 @@ function buildSettingsPanel() {
                             <span>Авто в этом чате</span>
                         </label>
                         <div class="sdw-hint" id="sdw_auto_hint"></div>
+                    </div>
+
+                    <div class="sdw-section">
+                        <label class="checkbox_label">
+                            <input type="checkbox" id="sdw_user_posts" ${settings.commentUserPosts ? 'checked' : ''}>
+                            <span>Генерировать промпт и для сообщений пользователя</span>
+                        </label>
+                        <div class="sdw-hint">У каждого поста пользователя будут свои промпт и картинка: окно следует за прокруткой и свайпами, результат можно создать вручную.</div>
+                    </div>
+                    <div class="sdw-section" id="sdw_user_posts_auto_row" ${settings.commentUserPosts ? '' : 'hidden'}>
+                        <label class="checkbox_label">
+                            <input type="checkbox" id="sdw_user_posts_auto" ${settings.autoUpdateUserPosts ? 'checked' : ''}>
+                            <span>Также автоматически генерировать для сообщений пользователя</span>
+                        </label>
+                        <div class="sdw-hint">Работает вместе с «Авто в этом чате». На каждый ход будет до двух генераций: для вашего поста и для ответа персонажа.</div>
                     </div>
                         </div>
                     </div>
@@ -3998,6 +4050,19 @@ function buildSettingsPanel() {
         const ok = await setAuto(e.target.checked);
         if (!ok) e.target.checked = false;
         refreshChatControls();
+    });
+
+    document.getElementById('sdw_user_posts').addEventListener('change', (e) => {
+        const settings = getSettings();
+        settings.commentUserPosts = !!e.target.checked;
+        document.getElementById('sdw_user_posts_auto_row').hidden = !settings.commentUserPosts;
+        saveSettings();
+        renderWindow();
+    });
+
+    document.getElementById('sdw_user_posts_auto').addEventListener('change', (e) => {
+        getSettings().autoUpdateUserPosts = !!e.target.checked;
+        saveSettings();
     });
 
     document.getElementById('sdw_preset').addEventListener('change', (e) => {
@@ -4413,6 +4478,7 @@ jQuery(async () => {
 
     context.eventSource.on(types.CHAT_CHANGED, onChatChanged);
     context.eventSource.on(types.CHARACTER_MESSAGE_RENDERED, onCharacterMessageRendered);
+    if (types.USER_MESSAGE_RENDERED) context.eventSource.on(types.USER_MESSAGE_RENDERED, onUserMessageRendered);
     if (types.MESSAGE_SWIPED) context.eventSource.on(types.MESSAGE_SWIPED, onMessageSwiped);
     if (types.MESSAGE_DELETED) context.eventSource.on(types.MESSAGE_DELETED, onMessageDeleted);
 
