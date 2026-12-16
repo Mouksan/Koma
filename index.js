@@ -537,6 +537,29 @@ No stickers, grid paper, rounded grey frames, pixel hearts, sparkles, doodles, s
     check: 'the page is white with straight black-bordered panels, narrow white gutters, no large empty areas and 2–4 panels with position, shape and size stated, and the panel count matches; there is at most one chibi moment, either its own Chibi frame counted as a panel or a tiny corner inset, with no empty space beside it and no dialogue in it; there are no stickers, decorations or sound effects',
 };
 
+const MANHWA_WEBTOON = {
+    pageKind: 'in the style of a Korean romance webtoon page',
+    baseTags: 'korean romance webtoon page, manhwa, comic, vertical page, portrait orientation, multiple panels, adult characters only (18+, mature, adult proportions)',
+    design: `PAGE DESIGN: A Korean romance webtoon page on a clean light page with thin gutters between panels; never an equal grid. Use 2–4 panels in total: ONE large "Main frame" takes about 60% of the page, plus 1–3 smaller "Focus frame" inset panels that sit around the Main frame or overlap one of its corners. Vary the arrangement on every page: insets stacked under the Main frame, a thin strip across the top, a tall column beside it, a small inset overlapping a corner. For every panel, state its position, shape AND approximate size, for example "top 60% of the page" or "bottom right, small inset". The panel count in the base must equal the number of panels you describe. Every panel shows the exact action and pose of the POST, in story order.
+
+MAIN FRAME (this overrides the general camera guidance below for this layout): characters in full height or the natural crop, facing each other, correct anatomy and proportions, hands and fingers drawn clearly, with a clear pose, body contact and distance between the characters.
+- Conversation or calm scene: a chest-up two-shot, both faces visible, eye contact between the characters.
+- Intimate scene: a full-body view of both characters in the exact position from the POST (straddling, pinned to the wall, lying on a bed, from behind, spooning, and so on). Show body placement: whose hands are where, whose legs are where, how the bodies press together, the clothing state (open shirt, pulled-up shirt, pants down, partially undressed, naked) and the contact area. Show the process as it happens, not a static pose, with motion cues: an arched back, gripping sheets or shoulders, tense muscles, bodies leaning into each other. Do not censor, blur or fade to black.
+
+FOCUS FRAMES: a different camera angle of the same action (from above, from behind, from the side, a dutch angle) or a detail panel (hands on skin, gripping fingers, the contact area, legs, lips and a kiss). In calm scenes the focus frames show full-length characters or a reaction shot. In intimate scenes one focus frame is a close-up of ONE face: blush, flushed cheeks, sweat, half-closed eyes, parted lips, heavy breathing, tears of pleasure, biting a lip.`,
+    extras: `CHIBI AND EFFECTS
+
+Include exactly ONE chibi: a small outlined drawing in a free corner of the page or a free spot in the gutters. It is NOT a panel and is not counted among the panels. It is a chibi super deformed version of ONE visible named character: a 2-head-tall body, huge head, tiny body and limbs, that character's exact hair color and outfit colors, a thick clean outline, a simple soft background or none, and a funny panicked or embarrassed reaction that fits the moment (big blush, sweat drop, wobbly mouth, swirly eyes or dot eyes) with small hearts or steam. A chibi never carries dialogue and never shows the sexual act. Every other appearance keeps normal adult proportions; do not add global chibi tags to the base scene or identity descriptions.
+
+SMALL EFFECTS
+
+Small manhwa effects such as blush marks, sweat drops and tiny hearts are allowed on faces and around the chibi. At most ONE optional sound effect per page: ONE English word in bold comic lettering, only for a real action or sensation in the POST (for example "clink"); if nothing in the POST makes a sound, use none. No stickers, grid paper, rounded grey frames, captions, labels or other text. Speech bubbles are white rounded bubbles with a tail and large, bold, clear lettering; thoughts use cloud-shaped thought bubbles. The only text on the page is in those bubbles plus the optional sound effect.`,
+    chibiWord: 'chibi appearance',
+    maxWords: 4,
+    styleNote: 'Brief factual atmosphere (dim light, bedroom, steam, soft shadows) is allowed. The light page, thin gutters, the main-plus-insets layout and the chibi are page design and composition, not style.',
+    check: 'the page is vertical with thin gutters and 2–4 panels (ONE Main frame of about 60% plus 1–3 focus frames), never an equal grid, with position, shape and size stated, and the panel count matches; the Main frame follows the calm or the intimate rule; exactly ONE chibi, drawn outside the panels, belongs to one named character and carries no dialogue; there is at most ONE sound effect; there are at most three bubbles of 1–4 words each'
+};
+
 function buildManhwaInstruction(nsfwVariant, layout = MANHWA_COLLAGE) {
     return `Create a prompt for ONE vertical manhwa page ${layout.pageKind}. Return only the two lines described in OUTPUT FORMAT. Describe the scene in English, while keeping the selected dialogue in its original Russian.
 
@@ -606,7 +629,7 @@ Use no more than three short verbatim Russian lines already spoken in the curren
 
 In the base panel description, name the visible speaker, identify the speech bubble and its tail, and place the exact printed line inside Russian guillemets: "NAME has a speech bubble saying «Реплика», with the tail pointing to NAME." Thoughts are allowed only when established internal speech exists and must use a thought bubble.
 
-At the very end of that speaker's OWN character section, add "Text:" followed by the same single line without quotation marks. Nothing else may follow it inside that character section. The next character begins after the plain vertical bar "|". Silent characters have no "Text:" entry. Do not add a global transcription or a second copy of the same bubble. Keep each dialogue line to no more than 8 words. Sound effects, if any, are not dialogue and never get a "Text:" entry.
+At the very end of that speaker's OWN character section, add "Text:" followed by the same single line without quotation marks. Nothing else may follow it inside that character section. The next character begins after the plain vertical bar "|". Silent characters have no "Text:" entry. Do not add a global transcription or a second copy of the same bubble. Keep each dialogue line to no more than ${layout.maxWords || 8} words. Sound effects, if any, are not dialogue and never get a "Text:" entry.
 
 NSFW AND EXPLICIT ADULT SEXUAL CONTENT
 
@@ -627,10 +650,12 @@ const NAI_V5_MANHWA_FOCUS_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_FOCUS
 const NAI_V5_MANHWA_XRAY_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_XRAY);
 const NAI_V5_MANHWA_CLASSIC_FOCUS_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_FOCUS, MANHWA_CLASSIC);
 const NAI_V5_MANHWA_CLASSIC_XRAY_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_XRAY, MANHWA_CLASSIC);
+const NAI_V5_MANHWA_WEBTOON_FOCUS_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_FOCUS, MANHWA_WEBTOON);
+const NAI_V5_MANHWA_WEBTOON_XRAY_INSTRUCTION = buildManhwaInstruction(MANHWA_NSFW_XRAY, MANHWA_WEBTOON);
 
 // Версия встроенных пресетов. Растёт, когда меняется текст встроенных
 // шаблонов: у тебя настройки уже сохранены, и без этого остался бы старый текст.
-const SEED_VERSION = 14;
+const SEED_VERSION = 15;
 
 // Встроенные пресеты прошлых версий. При обновлении убираются, если их
 // не правили (правленые копии — уже не встроенные и остаются).
@@ -716,6 +741,8 @@ const defaultSettings = Object.freeze({
     defaultAspect: 'landscape',
     // Кубик вместо выбора модели.
     randomAspect: false,
+    // Ручной выбор рамки в окне: '' — решает модель.
+    forcedAspect: '',
 
     // Стили: { id, name, tags }. Активный — глобальный, '' = без стиля.
     styles: [],
@@ -737,6 +764,8 @@ const defaultSettings = Object.freeze({
         { id: 'nai-v5-manhwa-xray', name: 'V5 — манхва-коллаж (икс-рей)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_XRAY_INSTRUCTION },
         { id: 'nai-v5-manhwa-classic-focus', name: 'V5 — манхва-классика (крупно)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_CLASSIC_FOCUS_INSTRUCTION },
         { id: 'nai-v5-manhwa-classic-xray', name: 'V5 — манхва-классика (икс-рей)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_CLASSIC_XRAY_INSTRUCTION },
+        { id: 'nai-v5-manhwa-webtoon-focus', name: 'V5 — вебтун (крупно)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_WEBTOON_FOCUS_INSTRUCTION },
+        { id: 'nai-v5-manhwa-webtoon-xray', name: 'V5 — вебтун (икс-рей)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_WEBTOON_XRAY_INSTRUCTION },
     ],
 });
 
@@ -1620,10 +1649,31 @@ async function checkNaisteraKey() {
 
 // ─── Стиль и дубли ──────────────────────────────────────────────────────
 
+/**
+ * Стиль, закреплённый за чатом: null — не закреплён, '' — закреплено «Без стиля»,
+ * иначе id стиля. Если закреплённый стиль удалили, закреп тихо снимается.
+ */
+function getPinnedStyleId() {
+    const chatState = getChatState();
+    if (!chatState || typeof chatState.styleId !== 'string') return null;
+    if (chatState.styleId && !getSettings().styles.some(s => s.id === chatState.styleId)) {
+        delete chatState.styleId;
+        saveChatState();
+        return null;
+    }
+    return chatState.styleId;
+}
+
+/** Какой стиль действует сейчас: закреп чата, а без него общий активный. */
+function getActiveStyleId() {
+    const pinned = getPinnedStyleId();
+    return pinned !== null ? pinned : (getSettings().activeStyleId || '');
+}
+
 function getActiveStyle() {
-    const settings = getSettings();
-    if (!settings.activeStyleId) return null;
-    return settings.styles.find(s => s.id === settings.activeStyleId) || null;
+    const id = getActiveStyleId();
+    if (!id) return null;
+    return getSettings().styles.find(s => s.id === id) || null;
 }
 
 function normalizeTag(tag) {
@@ -1675,6 +1725,8 @@ function pickAspect(modelAspect, locked = false) {
     // Пресет с замком рамки (манхва) — рамку не трогаем.
     if (locked && ASPECTS.includes(modelAspect)) return modelAspect;
     if (settings.randomAspect) return ASPECTS[Math.floor(Math.random() * ASPECTS.length)];
+    // Ручной выбор в окне важнее выбора модели, но слабее кубика и замка шаблона.
+    if (ASPECTS.includes(settings.forcedAspect)) return settings.forcedAspect;
     return ASPECTS.includes(modelAspect) ? modelAspect : (settings.defaultAspect || 'landscape');
 }
 
@@ -1850,6 +1902,8 @@ async function generateImage(prompt, { aspect: rawAspect, aspectLocked = false, 
     }
     const dataUrl = await toDataUrl(imageUrl, signal);
     const path = await uploadImage(dataUrl, folder);
+    // Превью стиля обновляется само, ошибка тут не должна ронять рисование.
+    if (style?.id) updateStylePreview(style.id, dataUrl).catch(error => sdwLog('WARN', 'Превью стиля не обновилось:', error));
     if (provider === 'novelai') refreshNaiCharge();
     return {
         path,
@@ -2349,6 +2403,12 @@ function buildWindow() {
                     <div class="sdw-style-row sdw-style-row-tight" id="sdw_style_row">
                         <label for="sdw_style" class="sdw-style-label">Стиль</label>
                         <select id="sdw_style" class="text_pole sdw-style-select"></select>
+                        <button type="button" class="sdw-icon sdw-sq" id="sdw_style_pin" title="Закрепить стиль за этим чатом"><i class="fa-solid fa-thumbtack"></i></button>
+                    </div>
+                    <div class="sdw-style-row sdw-style-row-tight" id="sdw_aspect_row">
+                        <label for="sdw_aspect" class="sdw-style-label">Рамка</label>
+                        <select id="sdw_aspect" class="text_pole sdw-style-select"></select>
+                        <button type="button" class="sdw-icon sdw-sq" id="sdw_aspect_dice" title="Случайная рамка: выключена"><i class="fa-solid fa-dice"></i></button>
                     </div>
                     <input type="text" id="sdw_wish" class="text_pole sdw-wish" placeholder="💬 Пожелание: например, крупно лица, он смеётся, вид сверху" autocomplete="off">
                     <div class="sdw-actions" id="sdw_actions_main">
@@ -2420,8 +2480,22 @@ function buildWindow() {
     });
 
     document.getElementById('sdw_style').addEventListener('change', (e) => {
-        getSettings().activeStyleId = e.target.value;
+        setStyleChoice(e.target.value);
+    });
+
+    document.getElementById('sdw_style_pin').addEventListener('click', togglePinnedStyle);
+
+    document.getElementById('sdw_aspect').addEventListener('change', (e) => {
+        getSettings().forcedAspect = ASPECTS.includes(e.target.value) ? e.target.value : '';
         saveSettings();
+        refreshAspectRow();
+    });
+
+    document.getElementById('sdw_aspect_dice').addEventListener('click', () => {
+        const settings = getSettings();
+        settings.randomAspect = !settings.randomAspect;
+        saveSettings();
+        refreshAspectRow();
     });
 
     document.getElementById('sdw_btn_edit').addEventListener('click', startEditing);
@@ -2671,7 +2745,7 @@ function getFreePreset() {
 function getFreeStyle() {
     const settings = getSettings();
     const id = getFreeScene().styleId;
-    const styleId = id === null ? settings.activeStyleId : id;
+    const styleId = id === null ? getActiveStyleId() : id;
     return settings.styles.find(s => s.id === styleId) || null;
 }
 
@@ -3023,6 +3097,7 @@ function renderMainView() {
 
     refreshStyleSelect();
     refreshPresetSelect();
+    refreshAspectRow();
 
     const message = getContext().chat?.[state.viewMessageId];
     if (!message) {
@@ -3036,12 +3111,14 @@ function renderMainView() {
         promptBlock.hidden = true;
         $('sdw_actions_main').hidden = true;
         $('sdw_style_row').hidden = true;
+        $('sdw_aspect_row').hidden = true;
         $('sdw_preset_row').hidden = true;
         $('sdw_wish').hidden = true;
         return;
     }
     $('sdw_actions_main').hidden = false;
     $('sdw_style_row').hidden = false;
+    $('sdw_aspect_row').hidden = false;
     $('sdw_preset_row').hidden = false;
     $('sdw_wish').hidden = false;
 
@@ -3125,8 +3202,93 @@ function refreshStyleSelect() {
         select.innerHTML = html;
         select.dataset.html = html;
     }
-    const exists = options.some(s => s.id === settings.activeStyleId);
-    select.value = exists ? settings.activeStyleId : '';
+    const activeId = getActiveStyleId();
+    const exists = options.some(s => s.id === activeId);
+    select.value = exists ? activeId : '';
+    refreshPinButton();
+}
+
+function refreshPinButton() {
+    const button = document.getElementById('sdw_style_pin');
+    if (!button) return;
+    const hasChat = !!getCurrentChatId();
+    const pinned = hasChat && getPinnedStyleId() !== null;
+    button.disabled = !hasChat;
+    button.classList.toggle('active', pinned);
+    button.title = pinned
+        ? 'Стиль закреплён за этим чатом. Нажми, чтобы открепить'
+        : 'Закрепить стиль за этим чатом';
+}
+
+/** Выбор стиля: если в чате есть закреп, меняется он, иначе общий активный стиль. */
+async function setStyleChoice(id) {
+    const styleId = String(id || '');
+    if (styleId && !getSettings().styles.some(s => s.id === styleId)) return;
+    const chatState = getChatState();
+    if (chatState && getPinnedStyleId() !== null) {
+        chatState.styleId = styleId;
+        await saveChatState();
+    } else {
+        getSettings().activeStyleId = styleId;
+        saveSettings();
+    }
+    refreshStyleSelect();
+    renderStylesWindow();
+}
+
+async function togglePinnedStyle() {
+    const chatState = getChatState();
+    if (!chatState) return;
+    if (getPinnedStyleId() !== null) {
+        delete chatState.styleId;
+        await saveChatState();
+        toastr.info('Чат снова использует общий стиль', TOAST_TITLE, { timeOut: 2500 });
+    } else {
+        const id = getActiveStyleId();
+        chatState.styleId = id;
+        await saveChatState();
+        const name = id ? (getSettings().styles.find(s => s.id === id)?.name || 'Без названия') : 'Без стиля';
+        toastr.success(`Стиль «${name}» закреплён за чатом`, TOAST_TITLE, { timeOut: 2500 });
+    }
+    refreshStyleSelect();
+    renderStylesWindow();
+}
+
+const ASPECT_SHORT = { landscape: 'Горизонт', portrait: 'Вертик', square: 'Квадрат' };
+const ASPECT_LOCK_WORD = { landscape: 'горизонт', portrait: 'вертикаль', square: 'квадрат' };
+
+/** Строка «Рамка» в окне: выбор рамки и кубик. Замок шаблона важнее всего. */
+function refreshAspectRow() {
+    const select = document.getElementById('sdw_aspect');
+    const dice = document.getElementById('sdw_aspect_dice');
+    if (!select || !dice) return;
+    const settings = getSettings();
+    const html = [`<option value="">Авто (решает модель)</option>`,
+        ...ASPECTS.map(a => `<option value="${a}">${ASPECT_SHORT[a]}</option>`)].join('');
+    if (select.dataset.html !== html) {
+        select.innerHTML = html;
+        select.dataset.html = html;
+    }
+    const preset = getActivePreset();
+    const lock = ASPECTS.includes(preset?.lockAspect) ? preset.lockAspect : null;
+    if (lock) {
+        const text = `Рамку задаёт шаблон: ${ASPECT_LOCK_WORD[lock]}`;
+        select.value = lock;
+        select.disabled = true;
+        select.title = text;
+        select.classList.remove('sdw-dim');
+        dice.disabled = true;
+        dice.classList.remove('active');
+        dice.title = text;
+        return;
+    }
+    select.disabled = false;
+    select.value = ASPECTS.includes(settings.forcedAspect) ? settings.forcedAspect : '';
+    select.title = select.value ? '' : 'Рамка: на усмотрение модели';
+    select.classList.toggle('sdw-dim', !!settings.randomAspect);
+    dice.disabled = false;
+    dice.classList.toggle('active', !!settings.randomAspect);
+    dice.title = settings.randomAspect ? 'Случайная рамка: включена' : 'Случайная рамка: выключена';
 }
 
 function openLightbox(src) {
@@ -3458,6 +3620,7 @@ function refreshPresetSelect() {
         }
         select.value = settings.activePresetId;
     }
+    refreshAspectRow();
 }
 
 function openPresetManager() {
@@ -3954,12 +4117,7 @@ function buildSettingsPanel() {
                     <select id="sdw_default_aspect" class="text_pole">
                         ${ASPECTS.map(a => `<option value="${a}" ${settings.defaultAspect === a ? 'selected' : ''}>${ASPECT_LABELS[a]}</option>`).join('')}
                     </select>
-                    <div class="sdw-hint">Если модель не выбрала рамку сама.</div>
-
-                    <label class="checkbox_label sdw-section">
-                        <input type="checkbox" id="sdw_random_aspect" ${settings.randomAspect ? 'checked' : ''}>
-                        <span>🎲 Рандомная рамка</span>
-                    </label>
+                    <div class="sdw-hint">Если модель не выбрала рамку сама. Ручной выбор и кубик со случайной рамкой — в окне, под стилем.</div>
                         </div>
                     </div>
 
@@ -3974,17 +4132,10 @@ function buildSettingsPanel() {
                     <div class="sdw-hint">Идёт в картинку, если у активного стиля нет своего негатива.</div>
 
                     <div class="sdw-label">Стили</div>
-
-                    <div id="sdw_styles_list" class="sdw-styles-list"></div>
-                    <div class="sdw-style-btns">
-                        <div class="menu_button menu_button_icon" id="sdw_style_add">
-                            <i class="fa-solid fa-plus"></i><span>Новый стиль</span>
-                        </div>
-                        <div class="menu_button menu_button_icon" id="sdw_style_import">
-                            <i class="fa-solid fa-file-import"></i><span>Импорт из Frame</span>
-                        </div>
+                    <div class="menu_button menu_button_icon" id="sdw_styles_open">
+                        <i class="fa-solid fa-palette"></i><span>Открыть библиотеку стилей</span>
                     </div>
-                    <input type="file" id="sdw_style_import_file" accept="application/json,.json" hidden>
+                    <div class="sdw-hint">Все стили, превью и правка — в отдельном окне.</div>
                         </div>
                     </div>
 
@@ -4184,28 +4335,7 @@ function buildSettingsPanel() {
         saveSettings();
     });
 
-    document.getElementById('sdw_random_aspect').addEventListener('change', (e) => {
-        getSettings().randomAspect = !!e.target.checked;
-        saveSettings();
-    });
-
-    document.getElementById('sdw_style_add').addEventListener('click', () => {
-        const style = { id: newStyleId(), name: 'Новый стиль', tags: '', negative: '' };
-        getSettings().styles.push(style);
-        saveSettings();
-        renderStylesList(style.id);
-        renderWindow();
-    });
-
-    const importFile = document.getElementById('sdw_style_import_file');
-    document.getElementById('sdw_style_import').addEventListener('click', () => importFile.click());
-    importFile.addEventListener('change', async (e) => {
-        const file = e.target.files?.[0];
-        importFile.value = '';
-        if (file) await importStylesFromFile(file);
-    });
-
-    renderStylesList();
+    document.getElementById('sdw_styles_open').addEventListener('click', openStylesWindow);
 
     bindFineFields(document.getElementById('sdw_fine_fields'), () => getSettings().naiFine);
     document.getElementById('sdw_fine_reset').addEventListener('click', () => {
@@ -4282,81 +4412,319 @@ function newStyleId() {
     return `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Список стилей в настройках: каждый сворачивается, раскрыт только нужный. */
-function renderStylesList(openId = null) {
-    const list = document.getElementById('sdw_styles_list');
-    if (!list) return;
-    const styles = getSettings().styles;
-    if (!styles.length) {
-        list.innerHTML = '<div class="sdw-hint">Стилей пока нет.</div>';
+// ─── Окно стилей ─────────────────────────────────────────────────────────
+
+const STYLE_PREVIEW_FOLDER = 'Koma — превью стилей';
+const STYLE_PREVIEW_SIZE = { width: 480, height: 360 };
+const stylesUi = { editId: null };
+
+function getStyleById(id) {
+    return getSettings().styles.find(s => s.id === id) || null;
+}
+
+function loadImageElement(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('не удалось прочитать картинку для превью'));
+        img.src = src;
+    });
+}
+
+/** Маленькая копия кадра для плитки: центр по ширине, по высоте чуть выше середины, где обычно лица. */
+async function makePreviewDataUrl(dataUrl) {
+    const img = await loadImageElement(dataUrl);
+    const { width, height } = STYLE_PREVIEW_SIZE;
+    const ratio = width / height;
+    const sw = img.naturalWidth;
+    const sh = img.naturalHeight;
+    let cx = 0, cy = 0, cw = sw, ch = sh;
+    if (sw / sh > ratio) {
+        cw = sh * ratio;
+        cx = (sw - cw) / 2;
+    } else {
+        ch = sw / ratio;
+        cy = (sh - ch) * 0.15;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext('2d').drawImage(img, cx, cy, cw, ch, 0, 0, width, height);
+    return canvas.toDataURL('image/jpeg', 0.85);
+}
+
+/** После удачной картинки: превью стиля заменяется, если не зафиксировано. */
+async function updateStylePreview(styleId, dataUrl) {
+    const first = getStyleById(styleId);
+    if (!first || first.previewLocked) return;
+    const thumb = await makePreviewDataUrl(dataUrl);
+    const path = await uploadImage(thumb, STYLE_PREVIEW_FOLDER);
+    // Пока грузилось, стиль могли удалить или зафиксировать.
+    const style = getStyleById(styleId);
+    if (!style || style.previewLocked) return;
+    style.previewPath = path;
+    saveSettings();
+    renderStylesWindow();
+}
+
+async function confirmStyleDelete(name) {
+    const context = getContext();
+    try {
+        if (typeof context.callGenericPopup === 'function' && context.POPUP_TYPE) {
+            const result = await context.callGenericPopup(
+                `Удалить стиль «${escapeHtml(name)}»? Картинки в чатах останутся.`, context.POPUP_TYPE.CONFIRM);
+            return !!result;
+        }
+    } catch (error) {
+        sdwLog('WARN', 'Окно подтверждения не открылось, беру обычное:', error);
+    }
+    return window.confirm(`Удалить стиль «${name}»? Картинки в чатах останутся.`);
+}
+
+function openStylesWindow() {
+    document.getElementById('sdw_styles_overlay')?.remove();
+    stylesUi.editId = null;
+    const overlay = document.createElement('div');
+    overlay.id = 'sdw_styles_overlay';
+    overlay.className = 'sdw-popup-ov';
+    overlay.innerHTML = `
+        <div class="sdw-popup sdw-styles-win" role="dialog" aria-label="Стили">
+            <div class="sdw-popup-head">
+                <div class="sdw-popup-title">「 Стили 」</div>
+                <button class="sdw-popup-x" type="button" aria-label="Закрыть"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="sdw-styles-bar" id="sdw_styles_bar">
+                <button type="button" class="sdw-pbtn" id="sdw_style_add"><i class="fa-solid fa-plus"></i> Новый стиль</button>
+                <button type="button" class="sdw-pbtn" id="sdw_style_import"><i class="fa-solid fa-file-import"></i> Импорт из Frame</button>
+                <input type="file" id="sdw_style_import_file" accept="application/json,.json" hidden>
+            </div>
+            <div class="sdw-styles-pin" id="sdw_styles_pin" hidden></div>
+            <div class="sdw-styles-body" id="sdw_styles_body"></div>
+        </div>`;
+    document.body.appendChild(overlay);
+
+    const close = () => {
+        overlay.remove();
+        document.removeEventListener('keydown', onKey, true);
+    };
+    const onKey = (e) => {
+        if (e.key !== 'Escape') return;
+        // Окно импорта поверх закрывает себя само.
+        if (document.getElementById('sdw_import_overlay')) return;
+        e.stopPropagation();
+        close();
+    };
+    document.addEventListener('keydown', onKey, true);
+    overlay.querySelector('.sdw-popup-x').addEventListener('click', close);
+    overlay.addEventListener('pointerdown', (e) => { if (e.target === overlay) close(); });
+
+    overlay.querySelector('#sdw_style_add').addEventListener('click', () => {
+        const style = { id: newStyleId(), name: 'Новый стиль', tags: '', negative: '' };
+        getSettings().styles.push(style);
+        saveSettings();
+        stylesUi.editId = style.id;
+        renderStylesWindow();
+        refreshStyleSelect();
+        renderWindow();
+    });
+    const importFile = overlay.querySelector('#sdw_style_import_file');
+    overlay.querySelector('#sdw_style_import').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        importFile.value = '';
+        if (file) await importStylesFromFile(file);
+    });
+
+    const body = overlay.querySelector('#sdw_styles_body');
+    const onTile = (e) => {
+        const tile = e.target.closest('.sdw-tile');
+        if (!tile) return;
+        const id = tile.dataset.id;
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'edit') {
+            stylesUi.editId = id;
+            renderStylesWindow();
+            return;
+        }
+        if (act === 'lock') {
+            const style = getStyleById(id);
+            if (!style) return;
+            style.previewLocked = !style.previewLocked;
+            saveSettings();
+            renderStylesWindow();
+            return;
+        }
+        setStyleChoice(id);
+    };
+    body.addEventListener('click', onTile);
+    body.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('sdw-tile')) {
+            e.preventDefault();
+            onTile(e);
+        }
+    });
+
+    renderStylesWindow();
+}
+
+function renderStylesWindow() {
+    const body = document.getElementById('sdw_styles_body');
+    if (!body) return;
+    const bar = document.getElementById('sdw_styles_bar');
+    const pinEl = document.getElementById('sdw_styles_pin');
+
+    if (stylesUi.editId && getStyleById(stylesUi.editId)) {
+        bar.hidden = true;
+        pinEl.hidden = true;
+        renderStyleEditor(body, stylesUi.editId);
         return;
     }
-    list.innerHTML = styles.map(style => `
-        <details class="sdw-style-item" data-id="${escapeHtml(style.id)}" ${style.id === openId ? 'open' : ''}>
-            <summary>${escapeHtml(style.name || 'Без названия')}</summary>
-            <div class="sdw-style-body">
-                <div class="sdw-style-top">
-                    <input type="text" class="text_pole" data-f="name" value="${escapeHtml(style.name)}" placeholder="Название">
-                    <button type="button" class="sdw-icon" data-act="remove" title="Удалить"><i class="fa-solid fa-trash"></i></button>
-                </div>
-                <textarea class="text_pole sdw-jb-text" data-f="tags" rows="4" spellcheck="false" placeholder="теги стиля через запятую">${escapeHtml(style.tags)}</textarea>
-                <label class="sdw-label">Негатив стиля</label>
-                <textarea class="text_pole sdw-jb-text" data-f="negative" rows="2" spellcheck="false" placeholder="пусто — берётся общий">${escapeHtml(style.negative || '')}</textarea>
-                <label class="checkbox_label sdw-section">
-                    <input type="checkbox" data-f="fineOn" ${style.fineOn ? 'checked' : ''}>
-                    <span>Свои настройки NovelAI</span>
-                </label>
-                <div class="sdw-subsection" data-fine-box ${style.fineOn ? '' : 'hidden'}>${fineFieldsHtml(style.fine || getSettings().naiFine)}</div>
-            </div>
-        </details>`).join('');
+    stylesUi.editId = null;
+    bar.hidden = false;
 
-    for (const item of list.querySelectorAll('.sdw-style-item')) {
-        const style = () => getSettings().styles.find(s => s.id === item.dataset.id);
-        item.querySelector('[data-f="name"]').addEventListener('change', (e) => {
-            const target = style();
-            if (!target) return;
-            target.name = String(e.target.value || '').trim() || 'Без названия';
-            item.querySelector('summary').textContent = target.name;
-            saveSettings();
-            renderWindow();
-        });
-        item.querySelector('[data-f="tags"]').addEventListener('change', (e) => {
-            const target = style();
-            if (!target) return;
-            target.tags = String(e.target.value || '').trim();
-            saveSettings();
-        });
-        item.querySelector('[data-f="negative"]').addEventListener('change', (e) => {
-            const target = style();
-            if (!target) return;
-            target.negative = String(e.target.value || '').trim();
-            saveSettings();
-        });
-        // Галочка «Свои настройки»: при первом включении берём текущие общие
-        // как отправную точку. Сняла — значения остаются, просто не действуют.
-        const fineBox = item.querySelector('[data-fine-box]');
-        item.querySelector('[data-f="fineOn"]').addEventListener('change', (e) => {
-            const target = style();
-            if (!target) return;
-            target.fineOn = !!e.target.checked;
-            if (target.fineOn && !target.fine) {
-                target.fine = normalizeFine(getSettings().naiFine);
-                fineBox.innerHTML = fineFieldsHtml(target.fine);
-                bindFineFields(fineBox, () => style()?.fine);
-            }
-            fineBox.hidden = !target.fineOn;
-            saveSettings();
-        });
-        bindFineFields(fineBox, () => style()?.fine);
-        item.querySelector('[data-act="remove"]').addEventListener('click', () => {
-            const settings = getSettings();
-            settings.styles = settings.styles.filter(s => s.id !== item.dataset.id);
-            if (settings.activeStyleId === item.dataset.id) settings.activeStyleId = '';
-            saveSettings();
-            renderStylesList();
-            renderWindow();
-        });
+    const settings = getSettings();
+    const pinned = getCurrentChatId() ? getPinnedStyleId() : null;
+    if (pinned !== null) {
+        const name = pinned ? (getStyleById(pinned)?.name || 'Без названия') : 'Без стиля';
+        pinEl.textContent = `В этом чате закреплён стиль «${name}»`;
+        pinEl.hidden = false;
+    } else {
+        pinEl.hidden = true;
     }
+
+    const activeId = getActiveStyleId();
+    const lockTitle = (locked) => locked
+        ? 'Превью зафиксировано, нажми, чтобы снять'
+        : 'Зафиксировать превью';
+    const tiles = settings.styles.map(style => {
+        const hasPic = !!style.previewPath;
+        const active = style.id === activeId;
+        return `
+        <div class="sdw-tile ${active ? 'active' : ''}" data-id="${escapeHtml(style.id)}" role="button" tabindex="0">
+            <div class="sdw-tile-head">
+                <div class="sdw-tile-name">${escapeHtml(style.name || 'Без названия')}</div>
+                <button type="button" class="sdw-icon" data-act="edit" title="Править стиль"><i class="fa-solid fa-ellipsis"></i></button>
+            </div>
+            <div class="sdw-tile-tags">${escapeHtml(style.tags || '')}</div>
+            <div class="sdw-tile-pic ${hasPic ? 'has-img' : ''}">
+                ${hasPic ? `<img src="${escapeHtml(style.previewPath)}" alt="" loading="lazy">` : ''}
+                <div class="sdw-tile-ph">Превью появится после первой картинки с этим стилем</div>
+                ${hasPic ? `<button type="button" class="sdw-icon sdw-tile-lock ${style.previewLocked ? 'active' : ''}" data-act="lock" title="${lockTitle(!!style.previewLocked)}"><i class="fa-solid ${style.previewLocked ? 'fa-lock' : 'fa-lock-open'}"></i></button>` : ''}
+                ${active ? '<span class="sdw-tile-badge">Активный стиль</span>' : ''}
+            </div>
+        </div>`;
+    }).join('');
+    const noneTile = `
+        <div class="sdw-tile sdw-tile-none ${activeId === '' ? 'active' : ''}" data-id="" role="button" tabindex="0">
+            <div class="sdw-tile-head"><div class="sdw-tile-name">Без стиля</div></div>
+            ${activeId === '' ? '<div class="sdw-tile-tags">Активный стиль</div>' : ''}
+        </div>`;
+    body.innerHTML = `<div class="sdw-tiles">${noneTile}${tiles}</div>`;
+
+    for (const img of body.querySelectorAll('.sdw-tile-pic img')) {
+        img.addEventListener('error', () => img.closest('.sdw-tile-pic')?.classList.remove('has-img'));
+    }
+}
+
+function renderStyleEditor(body, id) {
+    const style = getStyleById(id);
+    if (!style) return;
+    const target = () => getStyleById(id);
+    body.innerHTML = `
+        <div class="sdw-style-editor">
+            <button type="button" class="sdw-pbtn ghost sdw-back" data-act="back"><i class="fa-solid fa-arrow-left"></i> К стилям</button>
+            <label class="sdw-label">Название</label>
+            <input type="text" class="text_pole" data-f="name" value="${escapeHtml(style.name)}" placeholder="Название">
+            <div class="sdw-editor-preview">
+                ${style.previewPath ? `<img src="${escapeHtml(style.previewPath)}" alt="">` : '<div class="sdw-editor-nopic">Превью пока нет</div>'}
+                <div class="sdw-editor-preview-ctl">
+                    <label class="checkbox_label"><input type="checkbox" data-f="previewLocked" ${style.previewLocked ? 'checked' : ''}><span>Не менять превью</span></label>
+                    <button type="button" class="sdw-pbtn" data-act="clear-preview" ${style.previewPath ? '' : 'disabled'}>Убрать превью</button>
+                </div>
+            </div>
+            <label class="sdw-label">Теги стиля</label>
+            <textarea class="text_pole sdw-jb-text" data-f="tags" rows="6" spellcheck="false" placeholder="теги стиля через запятую">${escapeHtml(style.tags)}</textarea>
+            <label class="sdw-label">Негатив стиля</label>
+            <textarea class="text_pole sdw-jb-text" data-f="negative" rows="3" spellcheck="false" placeholder="пусто — берётся общий">${escapeHtml(style.negative || '')}</textarea>
+            <label class="checkbox_label sdw-section">
+                <input type="checkbox" data-f="fineOn" ${style.fineOn ? 'checked' : ''}>
+                <span>Свои настройки NovelAI</span>
+            </label>
+            <div class="sdw-subsection" data-fine-box ${style.fineOn ? '' : 'hidden'}>${fineFieldsHtml(style.fine || getSettings().naiFine)}</div>
+            <div class="sdw-popup-btns">
+                <button type="button" class="sdw-pbtn" data-act="remove"><i class="fa-solid fa-trash"></i> Удалить стиль</button>
+            </div>
+        </div>`;
+
+    body.querySelector('[data-act="back"]').addEventListener('click', () => {
+        stylesUi.editId = null;
+        renderStylesWindow();
+    });
+    body.querySelector('[data-f="name"]').addEventListener('change', (e) => {
+        const t = target();
+        if (!t) return;
+        t.name = String(e.target.value || '').trim() || 'Без названия';
+        e.target.value = t.name;
+        saveSettings();
+        refreshStyleSelect();
+        renderWindow();
+    });
+    body.querySelector('[data-f="tags"]').addEventListener('change', (e) => {
+        const t = target();
+        if (!t) return;
+        t.tags = String(e.target.value || '').trim();
+        saveSettings();
+    });
+    body.querySelector('[data-f="negative"]').addEventListener('change', (e) => {
+        const t = target();
+        if (!t) return;
+        t.negative = String(e.target.value || '').trim();
+        saveSettings();
+    });
+    body.querySelector('[data-f="previewLocked"]').addEventListener('change', (e) => {
+        const t = target();
+        if (!t) return;
+        t.previewLocked = !!e.target.checked;
+        saveSettings();
+    });
+    body.querySelector('[data-act="clear-preview"]').addEventListener('click', () => {
+        const t = target();
+        if (!t) return;
+        // Убрали картинку — замок тоже снимаем, иначе новому превью было бы не появиться.
+        t.previewPath = '';
+        t.previewLocked = false;
+        saveSettings();
+        renderStyleEditor(body, id);
+    });
+    // Галка «Свои настройки»: при первом включении берём текущие общие
+    // как отправную точку. Сняла — значения остаются, просто не действуют.
+    const fineBox = body.querySelector('[data-fine-box]');
+    body.querySelector('[data-f="fineOn"]').addEventListener('change', (e) => {
+        const t = target();
+        if (!t) return;
+        t.fineOn = !!e.target.checked;
+        if (t.fineOn && !t.fine) {
+            t.fine = normalizeFine(getSettings().naiFine);
+            fineBox.innerHTML = fineFieldsHtml(t.fine);
+            bindFineFields(fineBox, () => target()?.fine);
+        }
+        fineBox.hidden = !t.fineOn;
+        saveSettings();
+    });
+    bindFineFields(fineBox, () => target()?.fine);
+    body.querySelector('[data-act="remove"]').addEventListener('click', async () => {
+        const t = target();
+        if (!t) return;
+        if (!(await confirmStyleDelete(t.name || 'Без названия'))) return;
+        const settings = getSettings();
+        settings.styles = settings.styles.filter(s => s.id !== id);
+        if (settings.activeStyleId === id) settings.activeStyleId = '';
+        saveSettings();
+        stylesUi.editId = null;
+        renderStylesWindow();
+        refreshStyleSelect();
+        renderWindow();
+    });
 }
 
 /** Импорт из файла экспорта Фреймвивера: список с галками. */
@@ -4415,7 +4783,8 @@ async function importStylesFromFile(file) {
         for (const s of picked) settings.styles.push({ id: newStyleId(), name: s.name || 'Без названия', tags: s.tags, negative: '' });
         saveSettings();
         close();
-        renderStylesList();
+        renderStylesWindow();
+        refreshStyleSelect();
         renderWindow();
         toastr.success(`Импортировано стилей: ${picked.length}`, TOAST_TITLE, { timeOut: 2500 });
     });
