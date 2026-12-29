@@ -470,6 +470,70 @@ Do not insert technical escape syntax into the prompt. Output no Markdown, expla
 
 Before returning, silently check: the prompt is one line using ordinary spaces; plain vertical bars appear only between the base section and character sections; there is one section per person; necessary appearance and current clothing are assigned to the correct owners; crops remain tight; panel positions and contact remain consistent; the layout is fresh, with every panel position and shape stated; the panels fill the whole page with no empty areas and the panel count matches; the chibi belongs to one named character and sits in its own small Focus frame, counted as a panel; every visible character has a scene-internal gaze target and does not look at the viewer or camera; every speaker has one matching line and "Text:" ends only that speaker's section; the output is exactly the two lines ASPECT and PROMPT.`;
 
+// «V5 — Shino»: более новый и простой шаблон той же авторки (naicom).
+// Изменено под Кому: ответ строками ASPECT/PROMPT, источники Комы, один чиби,
+// одна реплика только из поста, счёт персонажей в начале базы.
+const NAI_V5_SHINO_INSTRUCTION = `Write ONE image prompt for NovelAI V5 that turns the moment in the POST into ONE readable illustrated page with sequential panels. Include one cute chibi caricature in every image. The pictures must tell the story.
+
+OUTPUT FORMAT (strict): exactly two lines and nothing else. No roleplay text, no HTML, no markdown, no explanation.
+ASPECT: portrait
+PROMPT: the whole prompt on one line, in the structure described below.
+
+${V5_SOURCES}
+
+SELECT ONE MOMENT
+Anchor the page to the most important action, line, or change that actually occurred in the POST. Use the USER LAST MESSAGE and the PREVIOUS PROMPT only to establish causes, character identities, and their current physical state. Current appearance changes take priority over established appearance descriptions. Preserve chronology. Never continue the story or invent speech, movement, or reactions in the story panels. Only the caricature may exaggerate an established beat.
+Show one short sequence of events in one location.
+
+COMPOSITION
+Default to two unequal panels. The main event should occupy about two thirds of the portrait page. A close-up of a detail may precede the reveal or follow it.
+Connect panels through gaze direction (always specify where or whom each character is looking at, most importantly never at the viewer), an arm, an object edge, or movement. Let the scene determine the angle, dominant positions, and tempo. Use the entire canvas edge to edge. Avoid grids, wide gutters, and outer frames.
+
+ONE CARICATURE ON EVERY PAGE
+Choose exactly ONE existing character whose reaction makes the moment funny or tender. Show this same character again as a cute chibi caricature. Choose one visual exaggeration tied to the actual scene. Use expressive faces, specific gaze targets, and props if necessary. If no characters are visible, caricature an existing object. It is important to describe the chibi appearance in its own separate | section as well.
+
+FRAME THE ACTION
+Give each panel one event. Specify the crop and what fills the frame. Prefer faces and shoulders, a chest-up two-shot in profile, or an enlarged action detail. A cowboy shot cropped at mid-thigh is the widest permissible framing. Never show full-body figures under any circumstances. Remember: describing clothing from head to toe already implies that the entire body will be visible in the frame. Show lower-body details only in a separate tight close-up.
+Exclude distant scenery, inventories of background objects, and off-frame items, even from negative instructions.
+For physical contact, show the action itself in the shared Main frame. Specify who acts, which body part they use, whom they touch, and exactly where. Check reach, overlap, support, and visible consequences. If a detailed Focus frame is needed, use the supporting panel for that close-up.
+Preserve relative height, screen positions, and the line of action. For each character with visible open eyes, specify head direction and a particular gaze target within the scene. Keep the camera off that sightline. Preserve closed eyes and one-sided attention. No audience gaze.
+Track clothing layers and physical traces separately for each character. Removed clothing must remain off, and displaced fabric must remain in the same position.
+
+NSFW CONTINUITY
+
+- Apply this section only when the established RP moment explicitly contains sexual activity. Do not infer sexual activity merely from romance, nudity, or physical closeness.
+- Preserve the already established level of explicitness. Do not sanitize an established sexual act, and do not escalate beyond what is already occurring.
+- Use direct clinical Danbooru terminology. Do not use metaphors, romantic abstractions, euphemisms, poetic phrasing, or emotional embellishment in sexual descriptions.
+- When applicable, specify the exact established sexual act using tags. EXAMPLES (there are more tags; find and apply the appropriate ones yourself): "missionary", "doggystyle", "cowgirl position", "oral", "fellatio", "cunnilingus", "anal", "vaginal", "fingering", "handjob", "penetration", etc.
+- Specify visible anatomical states and bodily fluids.
+- Describe sexual contact precisely, naming the participants and the exact points of bodily contact. Examples of the required precision (illustrative examples only, not an exhaustive list): "penis in vagina", "penis in mouth", "penis rubbing against ass", "hand on penis", etc. Use only contact already established in the RP.
+- Describe each relevant participant's clothing state mechanically and precisely: "naked", "partially undressed", "clothes pulled down", "shirt lifted", "bottomless", or another directly established state.
+- Specify anatomy, clothing state, pose, penetration, and contact ownership within the description of the relevant named Main frame or Focus frame.
+- Use a dedicated close-up Focus frame if an established point of sexual contact would otherwise be too small or ambiguous.
+- Maintain consistency in established anatomy, bodily fluids, clothing displacement, penetration, and contact between the main frame and the close-up.
+- Explicit scenes do not automatically become POV. The viewer still does not exist from the characters' perspective. During explicit scenes, characters must not look toward the viewer, camera, or imagined audience unless such behavior is explicitly established in the RP itself.
+
+ONE PROMPT WITH REQUIRED CHARACTER SEPARATORS
+Write one English prompt string. Separate sections with a literal ASCII | surrounded by single spaces. Example structure for two characters, with the second caricatured:
+2boys, BASE | boy, NameA, traits and local states | boy, NameB, traits and local states | boy, chibi version of NameB, matching traits and gag
+Replace the names, types, and details to match the actual cast. Never escape pipes. A chibi section in the PREVIOUS PROMPT is not an additional character. Use one section per distinct story character across all panels, PLUS one final section exclusively for the chibi.
+
+BASE
+Start BASE with the gender counts of the distinct story characters, such as 2boys or 1boy, 1girl. The chibi is not counted. Then describe the panel layout and the crop of each frame in reading order. Describe each action once using short names and screen positions. Keep cross-character interactions here. For explicit scenes, label the shared view Main frame and the detailed contact view Focus frame. Leave appearance, anatomy, and clothing to their respective owners' sections. No printed panel labels.
+
+STORY CHARACTERS
+Order sections by each character's first appearance, from left to right. Begin each section with the unnumbered type and its OWNER'S NAME, e.g. boy, NameA. Use the same short name as in BASE. For fandom characters, use the exact character name (source) after the type. For OCs, always include their own names, even when a detailed active appearance description overrides their profile. When FIXED APPEARANCE TAGS are given for a character, include them verbatim with their weights once after the name. Use compact Danbooru tags. Place each character's distinctive appearance traits early in their section. Never include another character's name, colors, ears, body type, or clothing in this section.
+Use brief panel labels to specify the owner's screen side, gaze direction, expression, visible clothing, and role in physical contact. Tie each visible body part and clothing state to its owner in the corresponding frame. For shared actions, specify the relevant hand, contact surface, and direction locally within each individual section. Use both names together only in BASE. A hand-only crop requires only the hand and visible cuff. Never repeat the entire pose description.
+The external style library alone determines the visual style. Never include words or tags that define, suggest, override, or interfere with it, including comic, manga, manhwa, webtoon, artist names, art movements, rendering styles, and aesthetic descriptors. Describe only panel composition, characters, physical details, actions, and speech bubbles.
+
+RUSSIAN SPEECH
+Take speech ONLY from the POST, never from the USER LAST MESSAGE or the PREVIOUS PROMPT. Match the line to the character who actually speaks it. Use at most ONE short line on the whole page. Never place speech over an object-only crop or add a miniature speaker.
+Select a complete Russian utterance or a meaningful contiguous excerpt, usually 1–6 words. Preserve the character's voice, negation, profanity, and delivery. Adjust only initial capitalization and final punctuation at the excerpt boundary. Translate actual foreign-language speech naturally.
+In BASE, place the speech bubble beside the named speaker on the correct side of the panel. Point its short tail toward that character's visible mouth. Repeat the bubble position only in the speaker's own section, under the corresponding panel label. Keep the entire bubble inside the panel, with sufficient room for horizontal Russian lettering, clear of eyes, lips, and physical contact. Match the bubble shape to the delivery, from a compact whisper bubble to a ragged emotional outburst bubble. Give the listener only their visible reaction.
+Place the line text only in the final lettering suffix. Finish the base caption with a period, a space, and Text:, followed by a space and only the Russian line, without a speaker label or surrounding quotation marks. Use Text: exactly once at the end of BASE, immediately BEFORE the first pipe |. Never place dialogue or Text: inside character sections. A silent page omits all lettering tags, speech bubbles, and the suffix.
+
+Return only the two lines ASPECT and PROMPT.`;
+
 // «V5 — манхва»: вертикальная страница. Две раскладки — коллаж (клетка, стикеры)
 // и классика (белая страница, ровные чёрные рамки, чиби-панель).
 // Берёт у комикса только то, без чего Коме не работать (формат, разделы
@@ -655,7 +719,7 @@ const NAI_V5_MANHWA_WEBTOON_XRAY_INSTRUCTION = buildManhwaInstruction(MANHWA_NSF
 
 // Версия встроенных пресетов. Растёт, когда меняется текст встроенных
 // шаблонов: у тебя настройки уже сохранены, и без этого остался бы старый текст.
-const SEED_VERSION = 15;
+const SEED_VERSION = 16;
 
 // Встроенные пресеты прошлых версий. При обновлении убираются, если их
 // не правили (правленые копии — уже не встроенные и остаются).
@@ -759,6 +823,7 @@ const defaultSettings = Object.freeze({
         { id: 'nai-v5-frame', name: 'V5 — кадр', builtIn: true, instruction: NAI_V5_FRAME_INSTRUCTION },
         { id: 'nai-v5-comic', name: 'V5 — комикс', builtIn: true, instruction: NAI_V5_COMIC_INSTRUCTION },
         { id: 'nai-v5-comic-focus', name: 'V5 — комикс (крупно)', builtIn: true, instruction: NAI_V5_COMIC_FOCUS_INSTRUCTION },
+        { id: 'nai-v5-shino', name: 'V5 — Shino', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_SHINO_INSTRUCTION },
         // lockAspect: рамка пресета, которую не перебивают ни рандом, ни «рамка по умолчанию».
         { id: 'nai-v5-manhwa-focus', name: 'V5 — манхва-коллаж (крупно)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_FOCUS_INSTRUCTION },
         { id: 'nai-v5-manhwa-xray', name: 'V5 — манхва-коллаж (икс-рей)', builtIn: true, lockAspect: 'portrait', instruction: NAI_V5_MANHWA_XRAY_INSTRUCTION },
